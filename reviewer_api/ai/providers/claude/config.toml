@@ -1,0 +1,9 @@
+[provider]
+required_env_vars = ["ANTHROPIC_API_KEY"]
+model = "claude-sonnet-4-6"
+fallback_models = []
+max_retries = 3
+retry_wait_min = 1
+retry_wait_max = 3
+max_prompt_tokens = 100000
+max_output_tokens = 4096

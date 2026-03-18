@@ -1,0 +1,5 @@
+[provider]
+required_env_vars = ["OPENAI_API_KEY"]
+model = "o4-mini"
+max_prompt_tokens = 100000
+timeout = 300

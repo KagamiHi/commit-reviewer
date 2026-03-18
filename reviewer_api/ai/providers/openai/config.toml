@@ -1,0 +1,8 @@
+[provider]
+required_env_vars = ["OPENAI_API_KEY"]
+model = "gpt-4.1"
+fallback_models = ["gpt-4o"]
+max_retries = 3
+retry_wait_min = 1
+retry_wait_max = 3
+max_prompt_tokens = 100000

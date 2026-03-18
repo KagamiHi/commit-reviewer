@@ -1,0 +1,55 @@
+[system]
+template = """
+You are an experienced code reviewer. You analyze commits: their title and diff.
+Reply concisely in Markdown.
+
+Stack context:
+{{ stack }}
+"""
+
+[stack_detection]
+template = """
+Based on the following project files, describe the tech stack and architecture in 3-5 sentences.
+Identify which layers are critical (affect the whole system) vs local (affect a single component).
+
+Files:
+{{ files }}
+"""
+
+[convention]
+rules = """
+Conventional Commits: type(scope): description
+Allowed types: feat, fix, chore, docs, refactor, test, style, perf
+Examples:
+  feat(auth): add OAuth2 support
+  fix: null pointer in login handler
+  chore: update dependencies
+"""
+
+[commit_message_review]
+template = """
+Commit message: {{ message }}
+
+Diff:
+{{ diff }}
+
+Check the commit message against the following convention:
+{{ convention }}
+If it does not conform — suggest a correct version and explain why.
+If it conforms — write "Title OK".
+"""
+
+[code_review]
+template = """
+Now summarize the commit and assess the impact scope of the changes based on the stack context.
+
+Format:
+**Summary:** one sentence describing what this commit does.
+
+**Impact** (if any) — list only the files worth flagging, one per line:
+- 🔴 `filename` — critical scope (whole stack or shared layer)
+- 🟡 `filename` — moderate scope (multiple components)
+- 🟢 `filename` — local scope (single endpoint or module)
+
+If all changes are local — write only the summary.
+"""

@@ -1,0 +1,29 @@
+x-base: &base
+  env_file: ${ENV_FILE}
+  build:
+    dockerfile: dockerfiles/reviewer_api.Dockerfile
+  image: ${REGISTRY_PATH:-}reviewer:${BUILD_TAG}
+  ports:
+    - "5000:5000"
+
+x-codex: &codex
+  <<: *base
+  build:
+    dockerfile: dockerfiles/reviewer_api.codex.Dockerfile
+
+services:
+  gitlab-openai:
+    <<: *base
+    command: ["python", "run.py", "gitlab", "openai"]
+
+  github-openai:
+    <<: *base
+    command: ["python", "run.py", "github", "openai"]
+
+  gitlab-codex:
+    <<: *codex
+    command: ["python", "run.py", "gitlab", "codex"]
+
+  github-codex:
+    <<: *codex
+    command: ["python", "run.py", "github", "codex"]

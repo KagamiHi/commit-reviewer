@@ -1,0 +1,47 @@
+default:
+  image: docker:28.1.1
+  services:
+    - name: docker:28.1.1-dind
+      alias: docker
+  before_script:
+    - apk update
+    - eval $(ssh-agent -s)
+    - mkdir -p ~/.ssh
+    - '[[ -f /.dockerenv ]] && echo -e "Host *\n\tStrictHostKeyChecking no\n\n" > ~/.ssh/config'
+    - echo "$CI_REGISTRY_PASSWORD" | docker login $CI_REGISTRY -u $CI_REGISTRY_USER --password-stdin
+
+variables:
+  REGISTRY_PATH: ${CI_REGISTRY_IMAGE}/
+  SERVICE: <gitlab-openai|gitlab-codex|github-openai|github-codex>
+  BUILD_TAG: latest
+  STACK_NAME: reviewer_prod
+
+stages:
+  - build
+  - deploy
+
+build-prod:
+  stage: build
+  needs: []
+  script:
+    - docker compose build $SERVICE
+    - docker compose push $SERVICE
+  only:
+    - master
+  resource_group: master
+
+deploy-to-prod:
+  stage: deploy
+  script:
+    - export DOCKER_HOST=ssh://root@$SERVER_IP
+    - echo "$SERVER_PRIVATE_KEY" | tr -d '\r' | ssh-add - > /dev/null
+    - ssh -o BatchMode=yes -o ConnectTimeout=5 root@$SERVER_IP true 2>&1
+    - true > $ENV_FILE
+    - echo "API_KEY=$API_KEY" >> $ENV_FILE
+    - echo "OPENAI_API_KEY=$OPENAI_API_KEY" >> $ENV_FILE
+    - echo "GITLAB_TOKEN=$GITLAB_TOKEN" >> $ENV_FILE
+    - docker compose config --no-interpolate $SERVICE > /tmp/resolved.yaml
+    - docker stack deploy --with-registry-auth -c /tmp/resolved.yaml --prune --detach=false $STACK_NAME
+  only:
+    - master
+  resource_group: master
